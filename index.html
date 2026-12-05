@@ -119,14 +119,31 @@
     }
   </style>
   <script>
+  // ১. পেজে ঢোকার পাসওয়ার্ড (প্রথম পাসওয়ার্ড)
   (function() {
-    const password = "rista";
-    const entered = prompt("অ্যাডমিন প্যানেলে ঢুকতে পাসওয়ার্ড দিন:");
-    if (entered !== password) {
+    const sitePassword = "rista"; // সাইটে ঢোকার পাসওয়ার্ড এখানে বদলাবেন
+    const entered = prompt("পেজে ঢুকতে পাসওয়ার্ড দিন:");
+    if (entered !== sitePassword) {
       alert("ভুল পাসওয়ার্ড! আপনি ভেতরে ঢুকতে পারবেন না।");
       window.location.href = "about:blank";
     }
   })();
+
+  // ২. 'সাজান' বাটনের জন্য আলাদা পাসওয়ার্ড (দ্বিতীয় পাসওয়ার্ড)
+  document.addEventListener("DOMContentLoaded", function() {
+    const toggleBtn = document.getElementById("toggle-panel-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function(e) {
+        const panelPassword = "miraz2026"; // 'সাজান' বাটনের আলাদা পাসওয়ার্ড এখানে বদলাবেন
+        const enteredPanelPass = prompt("কাস্টমাইজ প্যানেল খুলতে আলাদা পাসওয়ার্ড দিন:");
+        if (enteredPanelPass !== panelPassword) {
+          alert("ভুল পাসওয়ার্ড! প্যানেল খোলা যাবে না।");
+          e.stopImmediatePropagation();
+          e.preventDefault();
+        }
+      }, true); // প্যানেল খোলার আগেই পাসওয়ার্ড চেক করার জন্য true দেওয়া হয়েছে
+    }
+  });
   </script>
   
 </head>
