@@ -118,6 +118,17 @@
       background-size: 100% 2.1rem;
     }
   </style>
+  <script>
+  (function() {
+    const password = "miraz2026";
+    const entered = prompt("অ্যাডমিন প্যানেলে ঢুকতে পাসওয়ার্ড দিন:");
+    if (entered !== password) {
+      alert("ভুল পাসওয়ার্ড! আপনি ভেতরে ঢুকতে পারবেন না।");
+      window.location.href = "about:blank";
+    }
+  })();
+  </script>
+  
 </head>
 <body class="antialiased selection:bg-blush-200 selection:text-blush-900">
 
