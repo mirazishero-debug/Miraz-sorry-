@@ -118,10 +118,13 @@
       background-size: 100% 2.1rem;
     }
   </style>
-  <script>
+  <!-- Supabase লাইব্রেরি লোড করা হচ্ছে -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
   // ১. পেজে ঢোকার পাসওয়ার্ড (প্রথম পাসওয়ার্ড)
   (function() {
-    const sitePassword = "rista"; // সাইটে ঢোকার পাসওয়ার্ড এখানে বদলাবেন
+    const sitePassword = "rista"; 
     const entered = prompt("পেজে ঢুকতে পাসওয়ার্ড দিন:");
     if (entered !== sitePassword) {
       alert("ভুল পাসওয়ার্ড! আপনি ভেতরে ঢুকতে পারবেন না।");
@@ -129,22 +132,69 @@
     }
   })();
 
-  // ২. 'সাজান' বাটনের জন্য আলাদা পাসওয়ার্ড (দ্বিতীয় পাসওয়ার্ড)
-  document.addEventListener("DOMContentLoaded", function() {
+  // ২. Supabase কানেকশন সেটআপ
+  const supabaseUrl = 'https://zlclqdsytgktutmuzdan.supabase.co';
+  const supabaseKey = 'sb_publishable_IAW_QbXEpTuxLUIoNXpZLQ_U9EGLMJC';
+  const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+  document.addEventListener("DOMContentLoaded", async function() {
+    // ৩. 'সাজান' বাটনের জন্য আলাদা পাসওয়ার্ড
     const toggleBtn = document.getElementById("toggle-panel-btn");
     if (toggleBtn) {
       toggleBtn.addEventListener("click", function(e) {
-        const panelPassword = "miraz2026"; // 'সাজান' বাটনের আলাদা পাসওয়ার্ড এখানে বদলাবেন
+        const panelPassword = "miraz2026";
         const enteredPanelPass = prompt("কাস্টমাইজ প্যানেল খুলতে আলাদা পাসওয়ার্ড দিন:");
         if (enteredPanelPass !== panelPassword) {
           alert("ভুল পাসওয়ার্ড! প্যানেল খোলা যাবে না।");
           e.stopImmediatePropagation();
           e.preventDefault();
         }
-      }, true); // প্যানেল খোলার আগেই পাসওয়ার্ড চেক করার জন্য true দেওয়া হয়েছে
+      }, true);
     }
+
+    // ৪. পেজ লোড হওয়ার সাথে সাথে Supabase থেকে সেভ করা ডাটা নিয়ে আসা
+    async function loadFromSupabase() {
+      const { data, error } = await _supabase
+        .from('site_content')
+        .select('data')
+        .eq('id', 1)
+        .single();
+
+      if (data && data.data) {
+        const savedData = data.data;
+        Object.keys(savedData).forEach(key => {
+          const inputEl = document.querySelector(`[data-key="${key}"], #${key}`);
+          if (inputEl) {
+            inputEl.value = savedData[key];
+            inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      }
+    }
+
+    await loadFromSupabase();
+
+    // ৫. কন্ট্রোল প্যানেলে কিছু পরিবর্তন করলেই তা অটোমেটিক Supabase-এ সেভ হওয়া
+    let saveTimeout;
+    const panelInputs = document.querySelectorAll('input, textarea');
+    panelInputs.forEach(input => {
+      input.addEventListener('input', () => {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(async () => {
+          const allData = {};
+          panelInputs.forEach((el, index) => {
+            const key = el.id || el.getAttribute('data-key') || `field_${index}`;
+            allData[key] = el.value;
+          });
+
+          await _supabase
+            .from('site_content')
+            .upsert({ id: 1, data: allData });
+        }, 800); // টাইপ শেষ করার ০.৮ সেকেন্ড পর ডাটাবেসে সেভ হবে
+      });
+    });
   });
-  </script>
+</script>
   
 </head>
 <body class="antialiased selection:bg-blush-200 selection:text-blush-900">
