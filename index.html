@@ -118,6 +118,25 @@
       background-size: 100% 2.1rem;
     }
   </style>
+  <div id="connection-banner" style="background: #333; color: #00ff66; padding: 10px; text-align: center; font-weight: bold; position: sticky; top: 0; z-index: 1000;">
+  Supabase Connection: Checking...
+</div>
+
+<script>
+  window.addEventListener('DOMContentLoaded', async () => {
+    const banner = document.getElementById('connection-banner');
+    try {
+      const { data, error } = await _supabase.from('site_content').select('id').limit(1);
+      if (error) throw error;
+      banner.innerText = "Supabase Live Sync Connected (Row #1 Active)";
+      banner.style.color = "#00ff66";
+    } catch (err) {
+      banner.innerText = "Supabase Disconnected - Check Console";
+      banner.style.color = "#ff4444";
+    }
+  });
+</script>
+  
   <!-- Supabase লাইব্রেরি লোড করা হচ্ছে -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
